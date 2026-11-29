@@ -451,6 +451,13 @@ body.stage-morphing .tile.is-morphing {
     padding: 24px;
     grid-column: 1 / -1;
 }
+/* Any visible tile retires it — the self tile included, which stays up with a
+   placeholder while you are in the call fully muted. Deciding that from the
+   store (cameraOn || micOn) showed both at once when you were alone and muted,
+   and since sizeStage() pins every grid row to the tile height, the text took a
+   second tile-height row: two rows centred in a stage that fits one, so the
+   self tile's top half was clipped off the top of the window. */
+#stage:has(> .tile:not(.hidden)) > #stage-empty { display: none; }
 
 /* Strip: side strip in focus mode, hidden in grid mode. */
 #stage-strip {

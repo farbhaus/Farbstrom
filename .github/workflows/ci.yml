@@ -73,7 +73,7 @@ jobs:
       # cargo-audit is a self-contained binary that reads Cargo.lock — no
       # Rust toolchain or workspace cache needed. Prebuilt install avoids
       # the multi-minute from-source `cargo install` on every run.
-      - uses: taiki-e/install-action@4a76afe23f9e08d2d9550fb56e556444e8611d21 # v2.90.4
+      - uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # v2.90.10
         with:
           tool: cargo-audit
       - name: cargo audit
