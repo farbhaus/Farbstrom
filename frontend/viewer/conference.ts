@@ -542,10 +542,9 @@ function updateSelfTile(): void {
 // ---- Tile grid sync ----
 
 export function syncConferenceTiles(): void {
-  const { focusedTile, roster, role: myRole, cameraOn, micOn } = viewerStore.get();
+  const { focusedTile, roster, role: myRole } = viewerStore.get();
   const stage = document.getElementById('stage');
   const strip = document.getElementById('stage-strip');
-  const emptyEl = document.getElementById('stage-empty');
   if (!stage || !strip) return;
   // New tiles created below go into the strip when focus mode is active,
   // otherwise straight into the stage. Existing tiles stay where they are
@@ -645,15 +644,8 @@ export function syncConferenceTiles(): void {
     if (userIconEl) userIconEl.style.display = !hasMic && !hasCam ? 'flex' : 'none';
   }
 
-  // Empty-state placeholder: only meaningful in grid view when there are no
-  // tiles at all. In focus mode the focused tile is always visible.
-  const hasRemoteTiles = byId.size > 0;
-  const streamVisible = !document.getElementById('tile-stream')?.classList.contains('hidden');
-  const shareVisible = !document.getElementById('tile-share')?.classList.contains('hidden');
-  if (emptyEl) {
-    const anyTile = hasRemoteTiles || cameraOn || micOn || streamVisible || shareVisible;
-    emptyEl.style.display = anyTile ? 'none' : '';
-  }
+  // The "Waiting for participants…" placeholder is hidden by CSS whenever the
+  // stage holds a visible tile (#stage-empty in the viewer stylesheet).
   sizeStage();
 }
 
