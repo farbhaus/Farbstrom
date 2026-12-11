@@ -708,7 +708,8 @@ main { padding: 32px; padding-top: calc(var(--nav-h) + 48px); }
         <div id="ome-list"><div class="empty">Loading…</div></div>
 
         <!-- OvenMediaEngine log tail (issue #261), polled only while open. The
-             filter bar borrows .files-toolbar's control styling. -->
+             filter bar borrows .files-toolbar's control styling. Copy takes the
+             chosen span at the chosen level, in OME's own line format. -->
         <details class="url-group ome-logs" id="ome-logs">
             <summary>OME Logs</summary>
             <div class="files-toolbar ome-logs-bar">
@@ -718,6 +719,14 @@ main { padding: 32px; padding-top: calc(var(--nav-h) + 48px); }
                     <option value="error">Errors only</option>
                 </select>
                 <button class="btn btn-sm" id="ome-logs-refresh">Refresh</button>
+                <span class="spacer"></span>
+                <select id="ome-logs-span" aria-label="Time span to copy">
+                    <option value="5">Last 5 minutes</option>
+                    <option value="30">Last 30 minutes</option>
+                    <option value="60">Last hour</option>
+                    <option value="480">Last 8 hours</option>
+                </select>
+                <button class="btn btn-sm" id="ome-logs-copy">Copy</button>
             </div>
             <div class="ome-logs-body" id="ome-logs-body"><div class="empty">Loading…</div></div>
         </details>

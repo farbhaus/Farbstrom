@@ -12,7 +12,14 @@ import {
   toast,
 } from '../shared/utils.js';
 import { FALLBACK_PLAYLIST, unplayableViaWebrtc } from '../shared/codecs.js';
-import type { MetricsResponse, OmeData, OmeLogLine, OmeLogsResponse, OmeTrack } from './types.js';
+import type {
+  MetricsResponse,
+  OmeData,
+  OmeLogCopyResponse,
+  OmeLogLine,
+  OmeLogsResponse,
+  OmeTrack,
+} from './types.js';
 
 let metricsData: MetricsResponse | null = null;
 let omeData: OmeData | null = null;
@@ -414,6 +421,57 @@ function renderOmeLogs(data: OmeLogsResponse): void {
   if (atBottom) body.scrollTop = body.scrollHeight;
 }
 
+// A failure the admin is told about in plain words; anything else is a
+// clipboard refusal.
+class CopyRefused extends Error {}
+
+/// Copy the chosen span of the log to the clipboard. The text is fetched after
+/// the click, so it is handed to the clipboard as a promise: Safari refuses a
+/// clipboard write that starts after an await outlasts the click's user
+/// activation, and a ClipboardItem built inside the click keeps it.
+async function copyOmeLogs(btn: HTMLButtonElement): Promise<void> {
+  const select = document.getElementById('ome-logs-span') as HTMLSelectElement | null;
+  const minutes = select?.value || '5';
+  const span = select?.selectedOptions[0]?.textContent?.toLowerCase() || 'span';
+  let result: OmeLogCopyResponse | null = null;
+
+  const fetchText = async (): Promise<string> => {
+    const res = await apiFetch(
+      `/api/admin/ome-logs/copy?minutes=${encodeURIComponent(minutes)}&level=${encodeURIComponent(logsLevel())}`,
+    );
+    if (!res) throw new CopyRefused(''); // 401: apiFetch is already signing out.
+    const data = res.ok ? ((await res.json().catch(() => null)) as OmeLogCopyResponse | null) : null;
+    if (!data) throw new CopyRefused('Could not load OME logs');
+    if (!data.available) throw new CopyRefused('No OME log file');
+    if (data.lines === 0) throw new CopyRefused(`No log lines in the ${span}`);
+    result = data;
+    return data.text;
+  };
+
+  btn.disabled = true;
+  try {
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      const blob = fetchText().then((t) => new Blob([t], { type: 'text/plain' }));
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+    } else {
+      await navigator.clipboard.writeText(await fetchText());
+    }
+  } catch (e) {
+    if (e instanceof CopyRefused) {
+      if (e.message) toast(e.message);
+    } else {
+      toast('Could not copy the logs');
+    }
+    return;
+  } finally {
+    btn.disabled = false;
+  }
+  const r = result as OmeLogCopyResponse | null;
+  if (!r) return;
+  const n = `${r.lines} ${r.lines === 1 ? 'line' : 'lines'}`;
+  toast(r.complete || !r.first ? `Copied ${n}` : `Copied ${n}, from ${r.first} UTC`);
+}
+
 function initOmeLogs(): void {
   const details = document.getElementById('ome-logs') as HTMLDetailsElement | null;
   const level = document.getElementById('ome-logs-level') as HTMLSelectElement | null;
@@ -435,6 +493,8 @@ function initOmeLogs(): void {
     void loadOmeLogs();
   });
   document.getElementById('ome-logs-refresh')?.addEventListener('click', () => void loadOmeLogs());
+  const copyBtn = document.getElementById('ome-logs-copy') as HTMLButtonElement | null;
+  copyBtn?.addEventListener('click', () => void copyOmeLogs(copyBtn));
 }
 
 export function initDashboard(): void {

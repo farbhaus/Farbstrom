@@ -158,3 +158,14 @@ export interface OmeLogsResponse {
   available: boolean;
   lines: OmeLogLine[];
 }
+
+/** `GET /api/admin/ome-logs/copy?minutes=&level=`: the span as raw log text. */
+export interface OmeLogCopyResponse {
+  available: boolean;
+  text: string;
+  lines: number;
+  /** OME timestamp of the first line copied. */
+  first: string | null;
+  /** False when the log does not reach back to the start of the span. */
+  complete: boolean;
+}
