@@ -218,8 +218,6 @@ function initDelegatedClicks(): void {
       case 'delete-key':
       case 'reveal-key':
       case 'unblock-key':
-      case 'gen-srt-play':
-      case 'gen-browser-play':
         handleKeyAction(action, target);
         return;
       case 'kick-stream':

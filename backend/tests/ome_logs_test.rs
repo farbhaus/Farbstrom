@@ -123,3 +123,83 @@ async fn large_file_returns_only_whole_lines_from_the_tail() {
         format!("line {} {}", n - 1, "x".repeat(40))
     );
 }
+
+// ---------------------------------------------------------------------------
+// Copy button: the last N minutes as raw text
+// ---------------------------------------------------------------------------
+
+/// A line stamped `ago_secs` before now, in OME's format (UTC, as in the image).
+fn line_ago(ago_secs: u64, level: char, msg: &str) -> String {
+    let now = stream_backend::time::now_ms() / 1000;
+    let ts = stream_backend::routes::ome_logs::utc_stamp(now - ago_secs);
+    format!("[{ts}.000] {level} [Thread:1] Tag | file.cpp:1  | {msg}\n")
+}
+
+async fn copy(state: std::sync::Arc<stream_backend::state::AppState>, query: &str) -> (u16, Value) {
+    let token = common::admin_token(&state);
+    let server = common::test_app(state);
+    let res = server
+        .get(&format!("/api/admin/ome-logs/copy{query}"))
+        .add_header(header::AUTHORIZATION, auth_val(&token))
+        .await;
+    let status = res.status_code().as_u16();
+    (status, res.json())
+}
+
+#[tokio::test]
+async fn copy_requires_admin() {
+    let state = common::test_state();
+    let server = common::test_app(state);
+    let res = server.get("/api/admin/ome-logs/copy?minutes=5").await;
+    assert_eq!(res.status_code(), 401);
+}
+
+#[tokio::test]
+async fn copy_rejects_a_window_out_of_range() {
+    for q in ["?minutes=0", "?minutes=481", "?minutes=5&level=debug"] {
+        let (status, _) = copy(common::test_state(), q).await;
+        assert_eq!(status, 400, "{q}");
+    }
+}
+
+#[tokio::test]
+async fn copy_returns_the_window_as_raw_text() {
+    let state = common::test_state();
+    let text = line_ago(2 * 3600, 'I', "two hours ago")
+        + &line_ago(40 * 60, 'W', "forty minutes ago")
+        + "  continued\n"
+        + &line_ago(3 * 60, 'E', "three minutes ago");
+    write_log(&state, &text);
+
+    let (status, five) = copy(state.clone(), "?minutes=5").await;
+    assert_eq!(status, 200);
+    assert_eq!(five["lines"], 1);
+    assert!(five["text"]
+        .as_str()
+        .unwrap()
+        .ends_with("| three minutes ago"));
+    assert_eq!(five["complete"], true);
+
+    let (_, hour) = copy(state.clone(), "?minutes=60").await;
+    assert_eq!(hour["lines"], 3);
+    let t = hour["text"].as_str().unwrap();
+    assert!(t.contains("forty minutes ago\n  continued\n"));
+    assert!(!t.contains("two hours ago"));
+
+    let (_, warn) = copy(state.clone(), "?minutes=60&level=error").await;
+    assert_eq!(warn["lines"], 1);
+
+    // Eight hours reaches back past the file's first line: copied, but marked
+    // as not covering the whole window.
+    let (_, all) = copy(state, "?minutes=480").await;
+    assert_eq!(all["lines"], 4);
+    assert_eq!(all["complete"], false);
+    assert!(all["first"].as_str().is_some());
+}
+
+#[tokio::test]
+async fn copy_without_a_file_is_unavailable() {
+    let (status, body) = copy(common::test_state(), "?minutes=5").await;
+    assert_eq!(status, 200);
+    assert_eq!(body["available"], false);
+}
