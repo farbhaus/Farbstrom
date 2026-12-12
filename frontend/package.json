@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "hls.js": "1.7.4",
-    "livekit-client": "2.25.0",
+    "livekit-client": "2.26.3",
     "ovenplayer": "0.11.0",
     "typescript": "7.0.2"
   }
