@@ -76,6 +76,14 @@ jobs:
         if: steps.pub.outputs.push == 'true'
         run: ./scripts/bump-version.sh --check "$GITHUB_REF_NAME"
 
+      # The release job below makes the GitHub Release from the tag's
+      # CHANGELOG.md section. Checked here, before anything is pushed, so a tag
+      # nobody wrote notes for publishes no image rather than an image with no
+      # release beside it.
+      - name: Refuse a release tag with no changelog entry
+        if: steps.pub.outputs.push == 'true'
+        run: ./scripts/release-notes.sh "$GITHUB_REF_NAME" > /dev/null
+
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to Docker Hub
@@ -110,6 +118,39 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Once the image is on Docker Hub, publish the matching GitHub Release, its
+  # notes the tag's section of CHANGELOG.md plus a compare link to the previous
+  # tag. Not --generate-notes: that lists merged PRs, and most work here lands
+  # as direct commits, so it would list only the dependabot bumps. A release
+  # already made by hand is left alone. Its own job so only it holds a write
+  # token beside the notices job.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every tag, to find the previous one for the compare link.
+          fetch-depth: 0
+      - name: Create the GitHub Release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; leaving it as is."
+            exit 0
+          fi
+          ./scripts/release-notes.sh "$TAG" > notes.md
+          if prev=$(git describe --tags --abbrev=0 --match 'v*.*.*' "$TAG^" 2>/dev/null); then
+            printf '\n**Full Changelog**: https://github.com/%s/compare/%s...%s\n' "$GH_REPO" "$prev" "$TAG" >> notes.md
+          fi
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
 
   # Refresh the repo-visible attribution file on a release tag.
   #

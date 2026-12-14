@@ -58,15 +58,27 @@ neither the source nor a Node/Rust toolchain. Deploy hosts pin a tag via
 `FARBSTROM_TAG` in `.env`. Requires repo secrets `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN`.
 
-**Cutting a release — bump the version files first.** The tag is the version,
-and four files must say the same: `backend/Cargo.toml`, `backend/Cargo.lock`,
-`frontend/package.json`, `frontend/package-lock.json`. They sat at `0.1.0`
-through every release up to v1.2.2.
+**Cutting a release — the `release` skill** ([`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.md)).
+"Make a new release" runs it end to end: preflight, version choice, changelog
+entry, bump, signed tag, and watching CI publish. A release needs two things
+written by hand: the version, which four files must state alike
+(`backend/Cargo.toml`, `backend/Cargo.lock`, `frontend/package.json`,
+`frontend/package-lock.json`; they sat at `0.1.0` through every release up to
+v1.2.2), and a `## vX.Y.Z` section in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```bash
 ./scripts/bump-version.sh 1.2.3          # writes all four; nothing to git
-# commit, merge to main, then tag main: git tag v1.2.3 && git push origin v1.2.3
+./scripts/release-notes.sh v1.2.3        # prints the section the GitHub Release will carry
+# commit to main, then: git tag -s v1.2.3 -m v1.2.3 && git push origin main v1.2.3
 ```
+
+On the tag, `docker-single.yml` publishes the image and then its `release` job
+creates the matching **GitHub Release** from that changelog section, with a
+compare link to the previous tag. It does not use `--generate-notes` as Portal
+does, because that lists merged PRs, and most work here lands as direct commits.
+Before publishing, the build job refuses a tag that has no section, the same way
+it refuses mismatched version files. Releases up to v1.4.0 predate the changelog
+and exist only as tags.
 
 `Cargo.toml`'s is the one that reaches users: the backend compiles it in
 (`stream_backend::VERSION`), logs it at startup, and stamps it into the privacy
