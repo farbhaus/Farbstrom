@@ -7,10 +7,10 @@
 # .env: CADDY_TAG / LIVEKIT_TAG / OME_TAG / VALKEY_TAG). NOTE: deploy hosts that
 # PULL farbhaus/farbstrom get whatever CI baked — pin the whole image there with
 # FARBSTROM_TAG; the *_TAG vars only affect a local/source build.
-ARG OME_VERSION=v0.21.0
-ARG LIVEKIT_VERSION=v1.13.11
-ARG CADDY_VERSION=2.11.7
-ARG VALKEY_VERSION=9.1.3
+ARG OME_VERSION=v0.21.3
+ARG LIVEKIT_VERSION=v1.14.1
+ARG CADDY_VERSION=2.11.9
+ARG VALKEY_VERSION=9.1.5
 
 # ------------------------------------------------------------------------------
 # Stage 1 — Backend builder. Debian bookworm (glibc 2.36), while the final
