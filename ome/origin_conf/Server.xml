@@ -47,7 +47,7 @@
                 <Options>
                     <Option>
                         <Key>SRTO_PBKEYLEN</Key>
-                        <Value>${env:SRT_PBKEYLEN:16}</Value>
+                        <Value>${env:SRT_PBKEYLEN:32}</Value>
                     </Option>
                     <Option>
                         <Key>SRTO_PASSPHRASE</Key>
@@ -173,7 +173,7 @@
                 <Options>
                     <Option>
                         <Key>SRTO_PBKEYLEN</Key>
-                        <Value>${env:SRT_PBKEYLEN:16}</Value>
+                        <Value>${env:SRT_PBKEYLEN:32}</Value>
                     </Option>
                     <Option>
                         <Key>SRTO_PASSPHRASE</Key>
@@ -409,7 +409,11 @@
                         <WebRTC>
                             <Timeout>30000</Timeout>
                             <Rtx>true</Rtx>
-                            <Ulpfec>true</Ulpfec>
+                            <!-- Off: with it on, Chrome gets only the keyframes of an
+                                 H.265 stream (1 fps at a 1 s keyframe interval), on OME
+                                 v0.21.0 and v0.21.3 alike. Measured 2026-12-19, Chrome 159.
+                                 Lost packets are still resent through Rtx. -->
+                            <Ulpfec>false</Ulpfec>
                             <JitterBuffer>false</JitterBuffer>
                         </WebRTC>
 

@@ -38,10 +38,12 @@ pub const KEY_PLAYBACK_PASSPHRASE: &str = "srt_playback_passphrase";
 /// startup, then deleted. Kept only as a migration source.
 const KEY_LEGACY_ENABLED: &str = "srt_encryption_enabled";
 
-/// SRT AES key length in bytes (`SRTO_PBKEYLEN`). Fixed at 16 (AES-128); the
+/// SRT AES key length in bytes (`SRTO_PBKEYLEN`). Fixed at 32 (AES-256); the
 /// admin toggle generates the passphrases, so there is no need to expose the
-/// key length.
-pub const PBKEYLEN: u32 = 16;
+/// key length. An encoder still configured with the 16 this used to be keeps
+/// working: on a mismatch libsrt takes the caller's length if the caller sets
+/// `SRTO_SENDER` (so AES-128), and this one otherwise (AES-256).
+pub const PBKEYLEN: u32 = 32;
 
 /// Effective SRT encryption config, resolved from the DB. Each leg's passphrase
 /// is `Some` only when that leg is enabled, so callers never advertise a stale
@@ -54,11 +56,12 @@ pub struct EffectiveSrt {
     pub pbkeylen: u32,
 }
 
-/// A fresh random SRT passphrase: 32 hex chars, comfortably inside libsrt's
-/// 10–79 range and free of shell-special characters (it is written into
-/// `srt.env` and read by `ome_start.sh`).
+/// A fresh random SRT passphrase: 256 bits as 64 hex chars, so it is no weaker
+/// than the AES-256 key derived from it, inside libsrt's 10–79 range and free of
+/// shell-special characters (it is written into `srt.env` and read by
+/// `ome_start.sh`).
 fn gen_passphrase() -> String {
-    let bytes: [u8; 16] = rand::rng().random();
+    let bytes: [u8; 32] = rand::rng().random();
     bytes.iter().map(|b| format!("{:02x}", b)).collect()
 }
 

@@ -164,6 +164,8 @@ TRUSTED_PROXIES=private_ranges          # let the container's Caddy believe your
                                         # shares one rate-limit bucket (one person's typos lock everyone out)
 ```
 
+Your proxy also decides whether the HTTPS connection uses post-quantum key exchange (X25519MLKEM768), which the container's own Caddy does by default. That matters beyond the web pages: `/api/watch` hands Farbplay the SRT passphrase over it. Use Caddy 2.10 or later, or nginx built against OpenSSL 3.5 or later. To check: `openssl s_client -connect stream.yourdomain.com:443 -groups X25519MLKEM768:X25519 </dev/null` (OpenSSL 3.5+) should print `Negotiated TLS1.3 group: X25519MLKEM768`.
+
 Have your proxy *set* `X-Forwarded-For` from the connecting client, as Caddy's `reverse_proxy` does. The container reads it right to left and takes the first address it does not trust, so a value a client sent ahead of your proxy's entry is not believed.
 
 `PUBLIC_HOST` is required here: with `SITE_ADDRESS=:80` the container has no usable hostname, so the backend can't derive a valid `PUBLIC_ORIGIN` and panics without it. Then `docker compose -f docker-compose.yml up -d` and point your proxy at `127.0.0.1:8880`.
@@ -214,7 +216,7 @@ mirrors the browser viewer's lifecycle (waiting room + kick). The flow:
            "streamid": "default/live/<key>?policy=<b64url>&signature=<b64url-hmac>",
            "latency": 500,
            // present only when SRT playback encryption is configured:
-           "passphrase": "<10-79 chars>", "pbkeylen": 16 },
+           "passphrase": "<10-79 chars>", "pbkeylen": 32 },
   "ttlSeconds": 30,
   "title": "Project X"
 }
@@ -288,7 +290,9 @@ must reconnect with the new passphrase. Do it between sessions. (Enable playback
 Farbplay build that reads the passphrase from `/api/watch` is deployed.)
 
 There is no `.env` setting for SRT encryption — the passphrase is generated and stored in the database,
-and `pbkeylen` is fixed at 16 (AES-128). Everything is driven by the admin toggle.
+and `pbkeylen` is fixed at 32 (AES-256). Everything is driven by the admin toggle. An encoder
+set up with the older `pbkeylen=16` URL keeps working, but may stay on AES-128: its own setting wins if it
+sets `SRTO_SENDER`, the server's 32 otherwise. Paste the new URL from the Stream Keys tab to be sure of AES-256.
 
 ## Keyboard shortcuts
 

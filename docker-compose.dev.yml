@@ -27,10 +27,10 @@ services:
       # Honor the component pins from .env for local source builds. (Defaults
       # live in the Dockerfile and are what CI bakes into the published image.)
       args:
-        OME_VERSION: ${OME_TAG:-v0.21.0}
-        LIVEKIT_VERSION: ${LIVEKIT_TAG:-v1.13.11}
-        CADDY_VERSION: ${CADDY_TAG:-2.11.7}
-        VALKEY_VERSION: ${VALKEY_TAG:-9.1.3}
+        OME_VERSION: ${OME_TAG:-v0.21.3}
+        LIVEKIT_VERSION: ${LIVEKIT_TAG:-v1.14.1}
+        CADDY_VERSION: ${CADDY_TAG:-2.11.9}
+        VALKEY_VERSION: ${VALKEY_TAG:-9.1.5}
     volumes:
       # Live frontend assets over the copy baked into the image. Requires
       # www/dist to exist on the host — `make dev` builds it (frontend-build);

@@ -58,15 +58,27 @@ neither the source nor a Node/Rust toolchain. Deploy hosts pin a tag via
 `FARBSTROM_TAG` in `.env`. Requires repo secrets `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN`.
 
-**Cutting a release — bump the version files first.** The tag is the version,
-and four files must say the same: `backend/Cargo.toml`, `backend/Cargo.lock`,
-`frontend/package.json`, `frontend/package-lock.json`. They sat at `0.1.0`
-through every release up to v1.2.2.
+**Cutting a release — the `release` skill** ([`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.md)).
+"Make a new release" runs it end to end: preflight, version choice, changelog
+entry, bump, signed tag, and watching CI publish. A release needs two things
+written by hand: the version, which four files must state alike
+(`backend/Cargo.toml`, `backend/Cargo.lock`, `frontend/package.json`,
+`frontend/package-lock.json`; they sat at `0.1.0` through every release up to
+v1.2.2), and a `## vX.Y.Z` section in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```bash
 ./scripts/bump-version.sh 1.2.3          # writes all four; nothing to git
-# commit, merge to main, then tag main: git tag v1.2.3 && git push origin v1.2.3
+./scripts/release-notes.sh v1.2.3        # prints the section the GitHub Release will carry
+# commit to main, then: git tag -s v1.2.3 -m v1.2.3 && git push origin main v1.2.3
 ```
+
+On the tag, `docker-single.yml` publishes the image and then its `release` job
+creates the matching **GitHub Release** from that changelog section, with a
+compare link to the previous tag. It does not use `--generate-notes` as Portal
+does, because that lists merged PRs, and most work here lands as direct commits.
+Before publishing, the build job refuses a tag that has no section, the same way
+it refuses mismatched version files. Releases up to v1.4.0 predate the changelog
+and exist only as tags.
 
 `Cargo.toml`'s is the one that reaches users: the backend compiles it in
 (`stream_backend::VERSION`), logs it at startup, and stamps it into the privacy
@@ -729,7 +741,7 @@ Non-obvious facts that aren't derivable from reading the code.
 - The signature covers the whole path, so forms are **not** interchangeable — you cannot append or strip a playlist segment on a signed streamid.
 
 **SRT encryption** (DB-managed runtime toggle, gh #208)
-- Toggled at runtime from the admin **Settings** tab (`POST /api/stream-keys/srt-encryption` `{ingest, playback}`). **No `.env` — the DB is the sole source of truth.** The two legs are **independent**: ingest (encoder → server, 9999) and playback (server → viewers, 9998) each have their own `srt_ingest_enabled` / `srt_playback_enabled` flag + generated passphrase (`srt_{ingest,playback}_passphrase`) in the `settings` table (`src/srt.rs`, hex via `rand`). Playback is the exposed leg (public internet), so the UI recommends it; ingest is usually a trusted network. `pbkeylen` is fixed at 16 (`srt::PBKEYLEN`). Absent flag ⇒ that leg disabled.
+- Toggled at runtime from the admin **Settings** tab (`POST /api/stream-keys/srt-encryption` `{ingest, playback}`). **No `.env` — the DB is the sole source of truth.** The two legs are **independent**: ingest (encoder → server, 9999) and playback (server → viewers, 9998) each have their own `srt_ingest_enabled` / `srt_playback_enabled` flag + generated passphrase (`srt_{ingest,playback}_passphrase`) in the `settings` table (`src/srt.rs`, hex via `rand`). Playback is the exposed leg (public internet), so the UI recommends it; ingest is usually a trusted network. `pbkeylen` is fixed at 32, AES-256 (`srt::PBKEYLEN`); it was 16, and an encoder still on 16 keeps working: on a mismatch the caller's length wins if it sets `SRTO_SENDER` (AES-128), the listener's otherwise (AES-256) — measured on both legs, OME v0.21.0 and v0.21.3. Passphrases generated before that change are 32 hex chars, newer ones 64; a stored one is never regenerated. Absent flag ⇒ that leg disabled.
 - The UI is **two checkboxes + one Apply button** (`frontend/admin/settings.ts`): the checkboxes stage a desired state and Apply sends the full `{ingest, playback}` state so OME restarts **once** even when both legs change. The Stream Keys tab still reads `srt-config` to append the passphrase to its SRT URLs, but the toggle lives in Settings.
 - **Why it must restart OME, not hot-reload:** OME (v0.21.0) reads its SRT passphrase from `Server.xml` `${env:...}` only at process startup — `SIGHUP` reloads just `logger.xml`, and its REST API returns 403 for bind changes. So the backend can't push a new passphrase into a running OME. The bridge: `Server.xml` is unchanged (still `${env:...}`, one bind per leg); the backend writes both passphrases to `<data>/srt.env`; the `[program:ome]` command is the `ome_start.sh` wrapper that **reads `srt.env` then execs `ome_launcher.sh`**; the handler runs `supervisorctl restart ome` (`srt::restart_ome`) to re-read it. For that restart the unprivileged backend (`user=app`) needs the supervisor socket — `[unix_http_server]` is `chown=app:app chmod=0700` in `supervisord.conf`. The passphrases reach OME **only** via `srt.env` (the wrapper), never the container env.
 - **`srt.env` is parsed, never sourced.** `ome_start.sh` runs as root and the file is the backend's to write, so sourcing it gave the backend user a root shell on the next OME restart — which the same user can trigger through that socket. The wrapper takes only `SRT_INGEST_PASSPHRASE`, `SRT_PLAYBACK_PASSPHRASE` (lowercase hex, what `srt::gen_passphrase` makes) and `SRT_PBKEYLEN` (16/24/32), ignoring any other line without echoing it. The backend still writes `export NAME='value'` lines, so an older image that did source the file reads the same thing after a rollback; a passphrase that is not hex would be dropped (encryption off on that leg), which nothing generates.

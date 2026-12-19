@@ -10,8 +10,9 @@ backend/target/
 # OS
 .DS_Store
 
-# Claude Claude's local files
-.claude
+# Claude Code's local files — except the project skills, which are shared
+.claude/*
+!.claude/skills/
 
 # Frontend build artifacts
 frontend/node_modules/
