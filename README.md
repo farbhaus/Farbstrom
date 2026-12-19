@@ -1,23 +1,37 @@
 # Farbstrom
 
-Farbstrom is a secure, private, ultra-low-latency streaming and video conference platform, designed for realtime color accurate review sessions.
+**Private, real-time review sessions for color grading.**
 
-## What it can do
+Farbstrom brings your clients into the grading suite, wherever they are. They watch your picture live, with less than a second of delay, while everyone talks it through in the same room.
 
-- Stream sub-second ultra-low-latency video.
-- Voice and video conference, including screen sharing.
-- Session persistent chat and file sharing.
-- Shared pointer so that everyone agrees on what is being discussed.
-- Host and participants roles. Host can moderate with admit, mute and kick privileges.
+Guests open a link in their browser and type their name. There is nothing to install and no account to create.
 
-Farbstrom Admins have access to a fully fledged suite of tools to manage, create and share rooms with hosts and participants. 
-In addition, there is stream monitoring, file management, custom branding options, as well as login security management.
+## In the room
 
-A unique concept of Farbstrom is the ability to assign different streamkeys to rooms on the fly, allowing for flexible planning and organising of remote sessions.
+- **The picture comes first.** It reaches viewers exactly as you encoded it, never compressed a second time, and the interface stays out of its way.
+- **Talk face to face.** Voice and video calls are built in, along with screen sharing.
+- **Point at what you mean.** A shared pointer shows everyone the part of the frame you're discussing.
+- **Check the signal.** Waveform, RGB parade and vectorscope are one click away.
+- **Keep it together.** Chat and shared files stay with the room for the whole session.
 
-Finally there is *Farbplay*, a macOS & iOS/iPadOS Player App for sub-second high quality HDR playback, currently in development. 
+**Room**
 
-**Admin Page**
+<table>
+  <tr>
+    <td><a href="https://github.com/user-attachments/assets/9d1fb03f-e668-470b-bc79-60429075d9c3"><img alt="chat-panel" width="380" src="https://github.com/user-attachments/assets/9d1fb03f-e668-470b-bc79-60429075d9c3" /></a></td>
+    <td><a href="https://github.com/user-attachments/assets/42825c5e-74ab-4ddc-9766-92521728a5ab"><img alt="pointer" width="380" src="https://github.com/user-attachments/assets/42825c5e-74ab-4ddc-9766-92521728a5ab" /></a></td>
+    <td><a href="https://github.com/user-attachments/assets/b0c6fcd8-9eef-488e-b477-1ac672b81e5f"><img alt="screen-sharing" width="380" src="https://github.com/user-attachments/assets/b0c6fcd8-9eef-488e-b477-1ac672b81e5f" /></a></td>
+  </tr>
+</table>
+
+## Running your sessions
+
+- **You decide who comes in.** Protect a room with a password, admit guests from a waiting room, and mute or remove anyone when you need to.
+- **Plan ahead, change your mind.** Schedule rooms in advance and switch a stream from one room to another on the fly.
+- **Make it yours.** Add your own logo and colors, so clients see your brand.
+- **Stay in control.** Your sessions and files live on your own server, and sign-in can be secured with passkeys and two-factor authentication.
+
+**Admin**
 
 <table>
   <tr>
@@ -32,36 +46,35 @@ Finally there is *Farbplay*, a macOS & iOS/iPadOS Player App for sub-second high
   </tr>
 </table>
 
-**Room**
+## Farbplay
 
-<table>
-  <tr>
-    <td><a href="https://github.com/user-attachments/assets/9d1fb03f-e668-470b-bc79-60429075d9c3"><img alt="chat-panel" width="380" src="https://github.com/user-attachments/assets/9d1fb03f-e668-470b-bc79-60429075d9c3" /></a></td>
-    <td><a href="https://github.com/user-attachments/assets/42825c5e-74ab-4ddc-9766-92521728a5ab"><img alt="pointer" width="380" src="https://github.com/user-attachments/assets/42825c5e-74ab-4ddc-9766-92521728a5ab" /></a></td>
-    <td><a href="https://github.com/user-attachments/assets/b0c6fcd8-9eef-488e-b477-1ac672b81e5f"><img alt="screen-sharing" width="380" src="https://github.com/user-attachments/assets/b0c6fcd8-9eef-488e-b477-1ac672b81e5f" /></a></td>
-  </tr>
-</table>
+*Farbplay*, our player app for macOS, iOS and iPadOS, brings the same sessions to a native app with high-quality HDR playback. It is currently in development.
 
-## Documentation
+## Get Farbstrom
 
-The full user manual is at **<https://docs.farbhaus.pt/farbstrom/>**. It covers a quickstart guide and includes complete documentation of the admin page and room features, as well as encoder setup for OBS and the Blackmagic Web Presenter.
+### Managed by us
 
-Deployment information can be found in [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Prefer not to run a server? We offer a managed solution. Get in touch with [support@farbhaus.pt](mailto:support@farbhaus.pt) to find out more.
 
-## Quickstart
+### Host it yourself
 
-Here is a one line command to deploy Farbstrom on a fresh VPS or VM, all you have to do is replace the domain with your own:
+Farbstrom is free and open source. Install it on a fresh server with one command, using your own domain:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/farbhaus/Farbstrom/main/install.sh | bash -s -- stream.yourdomain.com
 ```
-Alternatively, if you just want to try things out:
+
+Or try it on your own computer (needs Docker):
 
 ```bash
 git clone https://github.com/farbhaus/Farbstrom && cd Farbstrom && sudo ./deploy.sh localhost
 ```
 
-This will run the whole stack locally if you just want a look. Flags, running behind an existing TLS proxy, manual `.env` setup, and local frontend development are all in [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The [deployment guide](docs/DEPLOYMENT.md) covers everything else.
+
+## Learn more
+
+The [user manual](https://docs.farbhaus.pt/farbstrom/) walks you through getting started, running rooms and setting up your encoder.
 
 ## License
 
@@ -71,13 +84,14 @@ Contributions are accepted under the same license via the Developer Certificate 
 
 ## Acknowledgements
 
-Farbstrom is built on these open-source projects:
+Farbstrom is built on these open-source projects. Thank you to everyone who works on them.
 
-- [OvenMediaEngine](https://github.com/AirenSoft/OvenMediaEngine) — broadcast ingest/delivery engine (AGPL-3.0)
-- [OvenPlayer](https://github.com/AirenSoft/OvenPlayer) — LLHLS/WebRTC player (MIT)
-- [LiveKit](https://github.com/livekit/livekit) — WebRTC SFU for participant conference (Apache-2.0)
-- [Caddy](https://github.com/caddyserver/caddy) — TLS termination and routing (Apache-2.0)
-- [Axum](https://github.com/tokio-rs/axum) and the broader Rust/Tokio ecosystem (MIT)
-- [hls.js](https://github.com/video-dev/hls.js) — HLS playback fallback (Apache-2.0)
+- [OvenMediaEngine](https://github.com/OvenMediaLabs/OvenMediaEngine) (AGPL-3.0)
+- [OvenPlayer](https://github.com/OvenMediaLabs/OvenPlayer) (MIT)
+- [LiveKit](https://github.com/livekit/livekit) (Apache-2.0)
+- [Caddy](https://github.com/caddyserver/caddy) (Apache-2.0)
+- [Valkey](https://github.com/valkey-io/valkey) (BSD-3-Clause)
+- [Axum](https://github.com/tokio-rs/axum) (MIT)
+- [hls.js](https://github.com/video-dev/hls.js) (Apache-2.0)
 
-…and the many crates listed in [THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
+The Rust libraries it uses are listed in [THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).

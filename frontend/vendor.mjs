@@ -1,6 +1,6 @@
 // Copies the three browser libraries the pages load — OvenPlayer, hls.js and
 // the LiveKit client — from node_modules into www/dist/vendor, next to the
-// compiled modules.
+// compiled modules, each with its licence text: the minified builds carry none.
 //
 // They used to come from cdn.jsdelivr.net with no integrity check, two of them
 // on a floating version, into pages that hold the admin's session token. Pinned
@@ -31,5 +31,7 @@ for (const [from, to] of FILES) {
   // Each ends in a sourceMappingURL comment; ship the map so devtools finds it
   // rather than logging a 404.
   if (existsSync(`${src}.map`)) copyFileSync(`${src}.map`, join(outDir, `${to}.map`));
+  const pkg = from.split('/')[0];
+  copyFileSync(join(here, 'node_modules', pkg, 'LICENSE'), join(outDir, `${pkg}.LICENSE.txt`));
 }
 console.log(`vendor: ${FILES.length} libraries -> ${outDir}`);
