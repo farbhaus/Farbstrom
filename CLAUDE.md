@@ -238,7 +238,7 @@ An encoder can send an 8-bit H.264 beside its HEVC 10-bit in the **same** SRT st
 
 Workflows get a read-only `GITHUB_TOKEN` unless a job asks for more, and actions are pinned to commit SHAs. `dev` requires the three jobs to pass; `main` is unprotected.
 
-`docs/THIRD_PARTY_NOTICES.md` is generated and **not** a gate: the image builds its own copy, and the `notices` job refreshes the repo's on release tags. A dependency bump needs no regenerate commit.
+`docs/THIRD_PARTY_NOTICES.md` is generated and **not** a gate: the image builds its own copy, and the `notices` job refreshes the repo's on release tags. A dependency bump needs no regenerate commit. It covers the Rust crates only: the `licenses` stage in the `Dockerfile` fetches the texts of OME, LiveKit, Caddy and Valkey at the pinned tags into `/usr/share/doc/farbstrom/licenses/`, and `vendor.mjs` copies the player libraries' into `www/dist/vendor/`.
 
 ## Updating pinned components
 

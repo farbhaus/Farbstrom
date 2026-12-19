@@ -86,6 +86,26 @@ FROM caddy:${CADDY_VERSION} AS caddy-src
 FROM livekit/livekit-server:${LIVEKIT_VERSION} AS livekit-src
 
 # ------------------------------------------------------------------------------
+# Licence texts of the components this image redistributes, each from the tag of
+# the version it ships. None of the upstream images carries its own. The browser
+# libraries' texts sit beside them in www/dist/vendor (frontend/vendor.mjs), the
+# Rust crates' in THIRD_PARTY_NOTICES.md.
+# ------------------------------------------------------------------------------
+FROM valkey-builder AS licenses
+ARG OME_VERSION
+ARG LIVEKIT_VERSION
+ARG CADDY_VERSION
+ARG VALKEY_VERSION
+RUN mkdir /licenses && cd /licenses \
+    && get() { curl -fsSL --retry 3 --retry-delay 2 -o "$1" "https://raw.githubusercontent.com/$2"; } \
+    && get OvenMediaEngine.LICENSE.txt "OvenMediaLabs/OvenMediaEngine/${OME_VERSION}/LICENSE" \
+    && get LiveKit.LICENSE.txt "livekit/livekit/${LIVEKIT_VERSION}/LICENSE" \
+    && get LiveKit.NOTICE.txt "livekit/livekit/${LIVEKIT_VERSION}/NOTICE" \
+    && get Caddy.LICENSE.txt "caddyserver/caddy/v${CADDY_VERSION%%-*}/LICENSE" \
+    && get Valkey.COPYING.txt "valkey-io/valkey/${VALKEY_VERSION%%-*}/COPYING"
+COPY LICENSE /licenses/Farbstrom.LICENSE.txt
+
+# ------------------------------------------------------------------------------
 # Stage 6 — Final image (OME Ubuntu base, version-pinned)
 # ------------------------------------------------------------------------------
 FROM ovenmedialabs/ovenmediaengine:${OME_VERSION}
@@ -134,6 +154,7 @@ RUN if ldd /usr/local/bin/stream-backend 2>&1 | grep -q 'not found'; then \
 # Dependency attribution notices, so the published image carries the licences of
 # what is compiled into it (see the generating stage above).
 COPY --from=backend-builder /app/THIRD_PARTY_NOTICES.md /usr/share/doc/farbstrom/THIRD_PARTY_NOTICES.md
+COPY --from=licenses /licenses/ /usr/share/doc/farbstrom/licenses/
 
 # Static web assets (HTML/CSS), then the freshly compiled JS bundle on top.
 COPY www/ /www/
