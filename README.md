@@ -46,15 +46,22 @@ Guests open a link in their browser and type their name. There is nothing to ins
   </tr>
 </table>
 
-## Farbplay
+## Farbcode and Farbplay
 
-*Farbplay*, our player app for macOS, iOS and iPadOS, brings the same sessions to a native app with high-quality HDR playback. It is currently in development.
+Two companion apps take your sessions beyond the browser:
+
+- **[Farbcode](https://apps.farbhaus.pt/farbcode/)** sends the picture from your grading suite to a room, in HDR and with sub-second latency. For macOS and Linux.
+- **[Farbplay](https://apps.farbhaus.pt/farbplay/)** plays a session in true HDR on a Mac, iPhone or iPad, or on a reference monitor.
+
+Both work with Farbstrom servers whose domain is licensed for them. Your clients don't need a license to watch in Farbplay, and Farbstrom itself never needs one. See [how licensing works](https://docs.farbhaus.pt/farbstrom/licensing).
 
 ## Get Farbstrom
 
 ### Managed by us
 
-Prefer not to run a server? We offer a managed solution. Get in touch with [support@farbhaus.pt](mailto:support@farbhaus.pt) to find out more.
+Prefer not to run a server? Our managed solution gives you the complete setup: a Farbstrom server we run for you, with Farbcode and Farbplay licensed and ready to use.
+
+Get in touch with [support@farbhaus.pt](mailto:support@farbhaus.pt) to find out more.
 
 ### Host it yourself
 
