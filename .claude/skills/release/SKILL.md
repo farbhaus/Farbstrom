@@ -96,7 +96,7 @@ on a public GitHub page. Write for them:
   beyond pulling the image: a new or renamed env var, a new port to open, a
   one-time manual step, a change in what `.env` must contain. Omit it otherwise.
 - Terse: state the change and stop. No marketing language, no "we're excited".
-- Never name Louper or LDE.
+- Don't name competing or comparable products.
 
 Check what the GitHub Release will show:
 
