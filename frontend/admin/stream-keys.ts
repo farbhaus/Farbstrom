@@ -71,7 +71,7 @@ function renderKeys(): void {
       // SRT ingest encryption (opt-in): when a passphrase is set, the raw srt://
       // ingest URL (9999) must carry it. The passphrase is masked like the key —
       // revealed and copied in full via data-full.
-      const pbk = srtConfig?.pbkeylen ?? 16;
+      const pbk = srtConfig?.pbkeylen ?? 32;
       const ingestPass = srtConfig?.ingestPassphrase || '';
       if (ingestPass) {
         full.srt += `&passphrase=${ingestPass}&pbkeylen=${pbk}`;

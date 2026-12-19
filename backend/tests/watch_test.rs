@@ -178,8 +178,8 @@ async fn playback_passphrase_from_db_toggle() {
     assert_eq!(res.status_code(), 200);
     let body: Value = res.json();
     let pass = body["srt"]["passphrase"].as_str().unwrap();
-    assert!((10..=79).contains(&pass.len()));
-    assert_eq!(body["srt"]["pbkeylen"], 16);
+    assert_eq!(pass.len(), 64); // 256 bits in hex, within libsrt's 10–79
+    assert_eq!(body["srt"]["pbkeylen"], 32);
 }
 
 #[tokio::test]

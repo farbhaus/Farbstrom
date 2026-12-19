@@ -47,7 +47,7 @@
                 <Options>
                     <Option>
                         <Key>SRTO_PBKEYLEN</Key>
-                        <Value>${env:SRT_PBKEYLEN:16}</Value>
+                        <Value>${env:SRT_PBKEYLEN:32}</Value>
                     </Option>
                     <Option>
                         <Key>SRTO_PASSPHRASE</Key>
@@ -173,7 +173,7 @@
                 <Options>
                     <Option>
                         <Key>SRTO_PBKEYLEN</Key>
-                        <Value>${env:SRT_PBKEYLEN:16}</Value>
+                        <Value>${env:SRT_PBKEYLEN:32}</Value>
                     </Option>
                     <Option>
                         <Key>SRTO_PASSPHRASE</Key>
